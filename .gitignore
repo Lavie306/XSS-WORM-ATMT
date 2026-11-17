@@ -1,0 +1,24 @@
+# ================================================
+# .gitignore — Lab XSS Worm (Nhóm 6, SEED Elgg)
+# ================================================
+
+# Dữ liệu MySQL runtime (190 MB) — tự sinh lại từ image_mysql/elgg.sql khi docker compose up
+mysql_data/
+
+# Log build
+*.log
+
+# File hệ thống Windows / macOS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Tài liệu gốc của SEED Labs (quyền phân phối — không nên đưa lên GitHub)
+Web_XSS_Elgg.pdf
+
+# Môi trường ảo / cache Python (nếu có)
+__pycache__/
+*.pyc
+
+# Node (nếu có)
+node_modules/
