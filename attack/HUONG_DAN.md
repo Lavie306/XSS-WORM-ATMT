@@ -168,13 +168,50 @@ Chờ 2–3 giây (worm chờ elgg nạp rồi mới hành động), sau đó **
 ## BƯỚC 5. KHÔI PHỤC MÔI TRƯỜNG SAU DEMO
 
 ### 5.1. Về trạng thái sạch hoàn toàn (làm lại từ đầu)
+
+> ⚠️ **`docker compose down -v` KHÔNG xoá dữ liệu của lab này.**
+> `-v` chỉ xoá *named volume* (volume do Docker quản lý). MySQL ở đây dùng **bind mount**
+> `./mysql_data:/var/lib/mysql` — tức một thư mục thật trên Windows — nên `-v` không làm gì cả.
+> Nếu không xoá thư mục đó, MySQL sẽ khởi động lại trên **datadir cũ** (vẫn còn payload,
+> "Hack bởi", quan hệ bạn bè) và **không** nạp lại `elgg.sql`.
+
+```powershell
+cd D:\Atmt\Labsetup
+
+# 1) Tắt container TRƯỚC khi xoá (nếu không, ibdata1/binlog bị khoá → xoá thất bại)
+docker compose down
+Start-Sleep -Seconds 3
+
+# 2) Xoá datadir + KIỂM CHỨNG ngay (đừng bỏ qua bước Test-Path)
+Remove-Item .\mysql_data -Recurse -Force -ErrorAction Stop
+if (Test-Path .\mysql_data) { throw "XOÁ THẤT BẠI: file đang bị khoá!" }
+
+# 3) Dựng lại — MySQL thấy datadir trống nên tự import elgg.sql
+docker compose up -d --build
+
+# 4) Đợi 30-60s rồi kiểm tra DB đã sạch
+docker exec mysql-10.9.0.6 mysql -useed -pdees elgg_seed -N -e "SELECT COUNT(*) FROM elgg_annotations WHERE name LIKE 'profile:%';"
+```
+
+Kết quả đúng: lệnh (4) trả về **`0`** → không còn payload, không còn "Hack bởi".
+Sau đó chạy lại **Bước 2** (server 8000) và **Bước 3** (`python exploit.py`).
+
+**Nếu `Remove-Item` vẫn báo "being used by another process":**
 ```powershell
 cd D:\Atmt\Labsetup
 docker compose down
-Remove-Item .\mysql_data -Recurse -Force
-docker compose up -d --build
-# đợi 30-60s, chạy lại Bước 2 và 3
+Start-Sleep -Seconds 5
+cmd /c rd /s /q D:\Atmt\Labsetup\mysql_data
+Test-Path D:\Atmt\Labsetup\mysql_data   # phải là False
+docker compose up -d
 ```
+
+**Cách nhận biết mình đã quên xoá dữ liệu** (container mới nhưng dữ liệu cũ):
+```powershell
+Get-Item D:\Atmt\Labsetup\mysql_data | Select-Object CreationTime
+```
+Nếu `CreationTime` vẫn là ngày cũ (không phải vừa tạo lại) thì datadir **chưa** bị xoá —
+dù `docker compose ps` báo container "Created ... seconds ago".
 
 ### 5.2. Chỉ sửa lại hồ sơ nạn nhân về giá trị chuẩn (giữ môi trường)
 ```powershell
@@ -197,6 +234,7 @@ python fix_alice.py
 | worm.js tải 200 nhưng **không có hiệu ứng** | Payload nằm **giữa trang**, còn `elgg.js` (định nghĩa `elgg.session`) nằm **cuối trang** → worm chạy trước khi `elgg` tồn tại | Đã có cơ chế chờ trong worm.js (poll 50ms, tối đa 10s). Đợi 2–3s rồi F5; đảm bảo server 8000 còn mở |
 | **About me có nhãn nhưng không có chữ** | Trang `/members` hiển thị payload **2 lần** → worm chạy song song 2 POST đua nhau → tạo bản ghi trùng trong `elgg_annotations` → giá trị thành mảng → Elgg render rỗng | Đã có chốt chặn chạy-1-lần-mỗi-trang trong worm.js. Dọn dữ liệu: `python fix_alice.py` (hoặc tự Edit profile qua giao diện) |
 | Trang hiện **dữ liệu cũ** dù DB đã đổi | Nhiều lớp cache của Elgg (stash trong `/var/elgg-data/caches/`, browser cache) | **Ctrl + F5**; xóa stash + restart container (lệnh ở mục C2). Quy tắc vàng: **sửa profile qua HTTP action, không sửa DB trực tiếp** |
+| Đã `docker compose down` rồi `up` nhưng **payload/dữ liệu vẫn còn** | (1) dùng `down -v` — chỉ xoá named volume, **không** xoá bind mount `./mysql_data`; (2) xoá khi container còn chạy → file bị khoá, lệnh xoá thất bại; (3) chạy `Remove-Item .\mysql_data` ở sai thư mục; (4) Docker còn giữ handle 1–3s sau `down` | Làm đúng **mục 5.1**: `down` → `Start-Sleep 3` → `Remove-Item ... -ErrorAction Stop` → **`Test-Path` phải False** → `up -d`. Kiểm chứng cuối bằng `SELECT COUNT(*) ... WHERE name LIKE 'profile:%'` = **0** |
 | Tab `worm.js` không có trong Network | Payload chưa vào profile, hoặc server 8000 tắt | Chạy lại `python exploit.py`; kiểm tra `http://localhost:8000/worm.js` trả 200 |
 | Build lại vẫn lỗi JS | File ghi bằng redirect PowerShell `>` → **UTF-16** làm hỏng JS | Chỉ dùng `docker cp` để lấy file từ image gốc (xem mục C1) |
 
