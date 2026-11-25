@@ -102,9 +102,11 @@ Kết quả đúng:
 [+] Đã gửi yêu cầu sửa hồ sơ (HTTP 200)
 [=] Độ dài payload: 53 / 250 ký tự
 [=] Brief Description chứa payload : CÓ
-[=] About me chứa thông báo hack   : CHƯA     ← đúng: samy không tự đổi About mình
-[+] NHIỆM VỤ HOÀN TẤT
+[=] About me chứa thông báo hack   : CHƯA (samy không tự đổi About của mình)
+[+] NHIỆM VỤ HOÀN TẤT — bây giờ mở profile samy bằng tài khoản khác (alice)
 ```
+> Dòng cuối chỉ in khi **Brief Description đã chứa payload**. Còn `About me: CHƯA` là **đúng**:
+> worm chỉ đổi About me của **nạn nhân**, không đổi của samy.
 
 **Thao tác tay thay thế** (đẹp hơn khi quay video):
 đăng nhập `samy / seedsamy` → **Edit profile** → dán payload vào ô **Brief Description** → **Save**.
