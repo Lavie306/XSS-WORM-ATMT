@@ -25,7 +25,7 @@ mỗi `<script src="http://localhost:8000/worm.js"></script>` — mã thật n�
 [Windows host]
  ├─ Docker Desktop → container elgg-10.9.0.5 (Elgg, cổng 80) ← http://www.seed-server.com
  │                   container mysql-10.9.0.6 (MySQL, DB elgg_seed)
- ├─ python -m http.server 8000  → phục vụ worm.js cho trình duyệt nạn nhân
+ ├─ python -m http.server 8000  (thư mục serve\) → phục vụ worm.js cho trình duyệt nạn nhân
  └─ python exploit.py           → cài payload vào profile samy
 ```
 
@@ -78,12 +78,35 @@ Nếu chưa lên, đợi thêm 30s rồi bấm F5 (MySQL cần thời gian nạp
 
 ## BƯỚC 2. KHỞI ĐỘNG WEB SERVER CHỨA WORM (terminal thứ 2 — GIỮ MỞ suốt demo)
 
+> 🔒 **Chỉ phục vụ đúng file `worm.js`**, không phục vụ cả thư mục `attack\`.
+> Nếu chạy `python -m http.server` ngay trong `attack\`, bất kỳ ai vào được cổng 8000
+> đều đọc được `exploit.py`, `HUONG_DAN.md`, MSSV… → lộ toàn bộ mã nguồn.
+
+### 2.1. Tạo thư mục phục vụ riêng (làm 1 lần — và mỗi khi sửa `worm.js`)
 ```powershell
-cd D:\Atmt\Labsetup\attack
-python -m http.server 8000
+cd D:\Atmt\Labsetup
+New-Item -ItemType Directory .\serve -Force | Out-Null
+Copy-Item .\attack\worm.js .\serve\worm.js -Force
 ```
 
+### 2.2. Chạy server
+```powershell
+cd D:\Atmt\Labsetup\serve
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+- `--bind 127.0.0.1` → chỉ máy này truy cập được, không lộ ra mạng LAN
+- Thư mục `serve\` chỉ có `worm.js` → không lộ source code
+
 **Kiểm tra:** mở `http://localhost:8000/worm.js` → thấy mã JavaScript → HTTP 200.
+Mở `http://localhost:8000/` → chỉ thấy duy nhất `worm.js`.
+
+> ⚠️ Nếu `worm.js` không tải được khi dùng `--bind 127.0.0.1` (Chrome ưu tiên IPv6 `::1`):
+> bỏ `--bind 127.0.0.1`, hoặc đổi payload sang `http://127.0.0.1:8000/worm.js` (56 ký tự, vẫn < 250).
+
+> 💡 Mỗi lần sửa `attack\worm.js` phải chạy lại lệnh 2.1 để copy sang `serve\`,
+> nếu không server vẫn phục vụ bản cũ.
+
 Cửa sổ này phải mở liên tục — nếu tắt thì trình duyệt nạn nhân không tải được worm.
 
 ---
@@ -237,7 +260,7 @@ python fix_alice.py
 | **About me có nhãn nhưng không có chữ** | Trang `/members` hiển thị payload **2 lần** → worm chạy song song 2 POST đua nhau → tạo bản ghi trùng trong `elgg_annotations` → giá trị thành mảng → Elgg render rỗng | Đã có chốt chặn chạy-1-lần-mỗi-trang trong worm.js. Dọn dữ liệu: `python fix_alice.py` (hoặc tự Edit profile qua giao diện) |
 | Trang hiện **dữ liệu cũ** dù DB đã đổi | Nhiều lớp cache của Elgg (stash trong `/var/elgg-data/caches/`, browser cache) | **Ctrl + F5**; xóa stash + restart container (lệnh ở mục C2). Quy tắc vàng: **sửa profile qua HTTP action, không sửa DB trực tiếp** |
 | Đã `docker compose down` rồi `up` nhưng **payload/dữ liệu vẫn còn** | (1) dùng `down -v` — chỉ xoá named volume, **không** xoá bind mount `./mysql_data`; (2) xoá khi container còn chạy → file bị khoá, lệnh xoá thất bại; (3) chạy `Remove-Item .\mysql_data` ở sai thư mục; (4) Docker còn giữ handle 1–3s sau `down` | Làm đúng **mục 5.1**: `down` → `Start-Sleep 3` → `Remove-Item ... -ErrorAction Stop` → **`Test-Path` phải False** → `up -d`. Kiểm chứng cuối bằng `SELECT COUNT(*) ... WHERE name LIKE 'profile:%'` = **0** |
-| Tab `worm.js` không có trong Network | Payload chưa vào profile, hoặc server 8000 tắt | Chạy lại `python exploit.py`; kiểm tra `http://localhost:8000/worm.js` trả 200 |
+| Tab `worm.js` không có trong Network | Payload chưa vào profile; server 8000 tắt; hoặc server đang chạy ở sai thư mục / `serve\worm.js` là bản cũ | Chạy lại `python exploit.py`; chạy server trong `serve\` (Bước 2.2); nếu vừa sửa worm.js thì copy lại (Bước 2.1); kiểm tra `http://localhost:8000/worm.js` trả 200 |
 | Build lại vẫn lỗi JS | File ghi bằng redirect PowerShell `>` → **UTF-16** làm hỏng JS | Chỉ dùng `docker cp` để lấy file từ image gốc (xem mục C1) |
 
 ### C1. Lấy lại `ajax.js` thật từ image gốc (khi elgg.js trả 500)
@@ -268,6 +291,9 @@ docker restart elgg-10.9.0.5
 | `payload.txt` | Payload 53 ký tự (≤ 250) |
 | `HUONG_DAN.md` | Chính là file này — hướng dẫn chạy toàn bộ dự án |
 | `fix_alice.py` | Công cụ phụ: sửa hồ sơ alice về trạng thái chuẩn (không cần nộp) |
+
+> `D:\Atmt\Labsetup\serve\worm.js` — **bản copy chỉ để phục vụ HTTP** (Bước 2).
+> Thư mục `serve\` nằm trong `.gitignore`, không đưa lên GitHub; tạo lại bằng lệnh ở Bước 2.1.
 
 ## KHAI BÁO SỬ DỤNG AI (ghi vào slide)
 AI hỗ trợ soạn khung `worm.js`/`exploit.py` và gỡ lỗi môi trường (tìm lỗi build, cơ chế cache của Elgg).

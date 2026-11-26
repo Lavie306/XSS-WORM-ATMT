@@ -20,5 +20,9 @@ Web_XSS_Elgg.pdf
 __pycache__/
 *.pyc
 
+# Thư mục phục vụ worm qua HTTP — chỉ chứa bản copy worm.js,
+# tạo lại bằng lệnh trong HUONG_DAN.md (Bước 2.1)
+serve/
+
 # Node (nếu có)
 node_modules/
