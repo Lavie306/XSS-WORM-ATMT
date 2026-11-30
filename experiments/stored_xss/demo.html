@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <title>Isolated JavaScript rendering demo</title>
+</head>
+<body>
+    <h1>JavaScript rendering demo</h1>
+    <p>Trang này độc lập với Elgg; script chỉ đổi dòng trạng thái trong DOM.</p>
+    <p id="status">not executed</p>
+    <script>
+        document.getElementById('status').textContent = 'executed';
+    </script>
+</body>
+</html>
