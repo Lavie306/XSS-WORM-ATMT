@@ -1,0 +1,8 @@
+**
+!image_www/
+!image_www/elgg/
+!image_www/elgg/settings.php
+!experiments/
+!experiments/combined_defense/
+!experiments/combined_defense/Dockerfile
+!experiments/combined_defense/apache.conf

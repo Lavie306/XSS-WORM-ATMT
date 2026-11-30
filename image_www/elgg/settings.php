@@ -43,28 +43,28 @@ $CONFIG->dataroot = "/var/elgg-data/";
  *
  * @global string $CONFIG->wwwroot
  */
-$CONFIG->wwwroot = "http://www.seed-server.com/";
+$CONFIG->wwwroot = rtrim((string) getenv('ELGG_URL'), '/') . '/';
 
 /**
  * The database username
  *
  * @global string $CONFIG->dbuser
  */
-$CONFIG->dbuser = 'seed';
+$CONFIG->dbuser = getenv('ELGG_DB_USER') ?: 'xss_lab_user';
 
 /**
  * The database password
  *
  * @global string $CONFIG->dbpass
  */
-$CONFIG->dbpass = 'dees';
+$CONFIG->dbpass = (string) getenv('ELGG_DB_PASSWORD');
 
 /**
  * The database name
  *
  * @global string $CONFIG->dbname
  */
-$CONFIG->dbname = 'elgg_seed';
+$CONFIG->dbname = getenv('ELGG_DB_NAME') ?: 'xss_lab_db';
 
 /**
  * The database host.
@@ -73,7 +73,7 @@ $CONFIG->dbname = 'elgg_seed';
  *
  * @global string $CONFIG->dbhost
  */
-$CONFIG->dbhost = '10.9.0.6';
+$CONFIG->dbhost = getenv('ELGG_DB_HOST') ?: 'db';
 
 /**
  * The database port.

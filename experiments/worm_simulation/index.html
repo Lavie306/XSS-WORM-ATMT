@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Mô phỏng nguyên lý XSS Worm — XSS Security Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="simulation.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <p class="eyebrow">XSS Security Lab · Phase 7.3</p>
+      <h1>Mô phỏng nguyên lý XSS Worm</h1>
+      <p>Đây là mô hình trạng thái lý thuyết. Mỗi lượt xem chỉ đổi dữ liệu trong bộ nhớ của trang này; không có phiên đăng nhập thật, request hay mã tự lan truyền.</p>
+    </header>
+
+    <section class="panel controls" aria-labelledby="controls-title">
+      <div class="panel-heading">
+        <h2 id="controls-title">Điều khiển một lượt xem giả định</h2>
+        <button id="reset" class="button secondary" type="button">Đặt lại trạng thái</button>
+      </div>
+      <div class="fields">
+        <label>Chế độ minh họa
+          <select id="mode">
+            <option value="baseline">Baseline</option>
+            <option value="sanitization">Input Sanitization</option>
+            <option value="encoding">Output Encoding</option>
+            <option value="csp">Content Security Policy</option>
+            <option value="combined">Kết hợp phòng thủ</option>
+          </select>
+        </label>
+        <label>Người xem giả định
+          <select id="viewer"></select>
+        </label>
+        <label>Hồ sơ được xem
+          <select id="profile"></select>
+        </label>
+        <button id="step" class="button primary" type="button">Thực hiện lượt xem</button>
+      </div>
+      <p id="mode-explanation" class="explanation" aria-live="polite"></p>
+      <div class="presets" aria-label="Chuỗi lượt xem gợi ý">
+        <span>Chuỗi gợi ý:</span>
+        <button type="button" data-viewer="student_two" data-profile="student_one">1. student_two xem student_one</button>
+        <button type="button" data-viewer="reviewer" data-profile="student_two">2. reviewer xem student_two</button>
+        <button type="button" data-viewer="observer" data-profile="reviewer">3. observer xem reviewer</button>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Thống kê trạng thái">
+      <div><strong id="affected-count">0</strong><span>tài khoản bị ảnh hưởng giả lập</span></div>
+      <div><strong id="unaffected-count">5</strong><span>tài khoản chưa bị ảnh hưởng</span></div>
+      <div><strong id="marked-count">1</strong><span>hồ sơ mang dấu hiệu giả lập</span></div>
+      <div><strong id="view-count">0</strong><span>lượt xem đã mô phỏng</span></div>
+    </section>
+
+    <section class="panel" aria-labelledby="graph-title">
+      <div class="panel-heading"><h2 id="graph-title">Sơ đồ các lượt xem</h2><p>Mũi tên: hồ sơ được xem → người xem</p></div>
+      <svg id="graph" viewBox="0 0 760 340" role="img" aria-label="Sơ đồ năm tài khoản giả lập">
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"></path></marker></defs>
+        <g id="edges"></g><g id="nodes"></g>
+      </svg>
+      <p class="legend"><span class="dot source"></span>Nguồn dữ liệu giả lập <span class="dot affected"></span>Đã ảnh hưởng giả lập <span class="dot unaffected"></span>Chưa ảnh hưởng</p>
+    </section>
+
+    <section class="columns">
+      <div class="panel"><h2>Năm tài khoản giả lập</h2><div id="accounts" class="account-list"></div></div>
+      <div class="panel"><h2>Nhật ký sự kiện</h2><ol id="events" class="event-list" aria-live="polite"></ol></div>
+    </section>
+
+    <footer>Không kết nối Elgg hoặc MySQL. Kết quả trên trang là mô phỏng lý thuyết, không phải kiểm thử phòng thủ thực tế.</footer>
+  </main>
+</body>
+</html>

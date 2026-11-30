@@ -1,4 +1,9 @@
 # ================================================
+# Local credentials and temporary configuration checks
+.env
+.env.*
+!.env.example
+
 # .gitignore — Lab XSS Worm (Nhóm 6, SEED Elgg)
 # ================================================
 
