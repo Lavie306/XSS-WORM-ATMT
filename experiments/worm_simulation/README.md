@@ -2,7 +2,7 @@
 
 ## Mục đích và phạm vi
 
-Trang tĩnh này minh họa chuỗi **dữ liệu được lưu → người khác xem → trình duyệt diễn giải → trạng thái có thể lan sang hồ sơ tiếp theo**. Đây là mô hình lý thuyết, không phải kiểm thử bảo mật trên Elgg. Mã của trang được viết mới; không chép hay chạy mã trong `attack/`.
+Trang tĩnh này minh họa chuỗi **dữ liệu được lưu → người khác xem → trình duyệt diễn giải → trạng thái có thể lan sang hồ sơ tiếp theo**. Đây là mô hình lý thuyết, không phải kiểm thử bảo mật trên Elgg. Mã của trang được viết mới; không chép hay chạy mã trong `attacks/`.
 
 Mở `index.html` trực tiếp bằng trình duyệt (`file://`). Trang chỉ tải `style.css` và `simulation.js` cùng thư mục. Không cần Docker, Elgg, MySQL, tài khoản đăng nhập hoặc Internet. CSP trong HTML từ chối kết nối mạng (`connect-src 'none'`). JavaScript không dùng `fetch`, XHR, WebSocket, cookie, Web Storage hoặc form submit.
 

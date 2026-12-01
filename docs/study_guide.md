@@ -1,6 +1,6 @@
 # Tài liệu học để bảo vệ XSS Security Lab
 
-Học theo thứ tự chương. Khi trình bày, chỉ nhận một kết luận là “đã kiểm thử” nếu có dòng tương ứng trong [experiment_results.md](experiment_results.md). Trang worm là mô phỏng; trang JS `file://` là demo riêng; Stored XSS end-to-end trong Elgg chưa được xác minh.
+Học theo thứ tự chương. Khi trình bày, chỉ nhận một kết luận là “đã kiểm thử” nếu có dòng tương ứng trong [experiment_results.md](experiment_results.md). Trang worm là mô phỏng; trang JS `file://` là demo riêng; Stored XSS end-to-end đã xác minh trong module opt-in Phase 10 (`experiments/worm_live/`), không suy rộng cho mọi ngữ cảnh.
 
 ## 1. Tổng quan dự án
 

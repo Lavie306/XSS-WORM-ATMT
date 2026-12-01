@@ -1,6 +1,6 @@
 # CHANGELOG — XSS Security Lab
 
-Mốc tổng kết: 2026-11-30. Repository gốc: [Lavie306/XSS-WORM-ATMT](https://github.com/Lavie306/XSS-WORM-ATMT). Đây là changelog theo **phase của đề tài**, không hàm ý các thay đổi đã được commit. Worktree còn thay đổi chưa commit; không push. File `attack/` và các file CSP mẫu cũ giữ để truy nguồn, không chạy hay xóa.
+Mốc tổng kết: 2026-11-30. Repository gốc: [Lavie306/XSS-WORM-ATMT](https://github.com/Lavie306/XSS-WORM-ATMT). Đây là changelog theo **phase của đề tài**, không hàm ý các thay đổi đã được commit. Worktree còn thay đổi chưa commit; không push. File `attacks/` và các file CSP mẫu cũ giữ để truy nguồn, không chạy hay xóa.
 
 | Phase | Công việc và file | Lý do | Kiểm tra / vấn đề / cách xử lý |
 | --- | --- | --- | --- |
@@ -16,6 +16,7 @@ Mốc tổng kết: 2026-11-30. Repository gốc: [Lavie306/XSS-WORM-ATMT](https
 | 7.3 — Worm mô phỏng | Tạo `experiments/worm_simulation/index.html`, `style.css`, `simulation.js`, `README.md` | Mô phỏng lan truyền bằng cờ trạng thái, không request/sao chép mã | Chrome test nút, reset, 5 chế độ và không request ngoài demo trong phiên kiểm tra. Đây là lý thuyết, không phải Elgg. |
 | 8 — Phòng thủ | Tạo `experiments/combined_defense/*`, `sanitization/README.md`, `output_encoding/*`, `csp/README.md`, `docs/experiment_results.md`, `.dockerignore`; thêm nonce sai vào `image_www/csp/lab/index.php` | Defense tách DB/volume; giữ Elgg input/output gốc; so DB, HTML, DOM, CSP; chặn `.env` khỏi build context | Build/Apache/PHP/Compose đạt; login/edit/logout, DB/DOM, ma trận CSP đã kiểm tra. CSP Elgg phải dùng `'unsafe-inline'` để giữ inline boot scripts, nên chưa là phòng thủ inline mạnh. |
 | 9 — Tài liệu cuối | Tạo `README.md`, `docs/architecture.md`, `vulnerability_analysis.md`, `deployment_guide.md`, `demo_guide.md`, `study_guide.md`, `CHANGELOG.md`; rà `experiment_results.md`; bổ sung `PHASE8_WEB_PORT` vào `.env.example` | Để người mới triển khai, thuyết trình và phân biệt bằng chứng với mô phỏng | Kiểm tra nhất quán Compose/URL, Git ignore, build context, tài nguyên đang chạy; không đổi code ứng dụng, không xóa dữ liệu. |
+| 10 — Worm live (opt-in) | Tạo `experiments/worm_live/*`: `worm_payload/worm.js` (guard hostname, 3 hành động a/b/c), `compose.worm.yml` + `nginx.conf` (loopback 8000), `tools/{lab_config,seed,verify,reset}.py`, `tools/browser_check.mjs` (Chrome headless + CDP), README; thêm `image_www/elgg/profile_edit.php` + COPY trong Dockerfile baseline (maxlength 250); sửa vài dòng README/architecture/course plan cho khớp | Hiện thực yêu cầu bài tập Stored XSS + Brief Description 250 ký tự + worm tự lan trên **baseline Elgg 3.3.3 của dự án**, thay vì môi trường `www.seed-server.com` trong `attacks/` | Đã chạy thử end-to-end ngày 2026-12-01: `browser_check.mjs` xác nhận `worm.js` HTTP 200, About me bị đổi, Brief Description chứa payload và cả `student_two`/`reviewer` kết bạn attacker; `reset.py` đưa hồ sơ về sạch; `seed.py` để lại trạng thái demo. Chỉ bind `127.0.0.1:8000`; attacker GUID 56. |
 
 ## Khác biệt có giá trị so với mẫu
 
@@ -29,4 +30,4 @@ Mốc tổng kết: 2026-11-30. Repository gốc: [Lavie306/XSS-WORM-ATMT](https
 | Không có trang mô phỏng trạng thái | Mô hình 5 tài khoản và 5 chế độ trong bộ nhớ | Giải thích cơ chế lan truyền mà không gửi request hoặc sửa tài khoản |
 | Chưa có hệ thống tài liệu tái lập | README, kiến trúc, triển khai, kết quả, demo và học tập | Phân biệt kết quả thực nghiệm, mô phỏng và phần chưa xác minh |
 
-**Thành phần kế thừa:** Elgg/PHP/Apache từ `handsonsecurity/seed-elgg:original`, MySQL 8.0.22, các file Elgg chép đè baseline và `attack/` từ repository mẫu. **Thành phần mới:** Compose/proxy/network/volume design, cấu hình env/init, CSP demo hiện hành, defense stack, các demo an toàn và tài liệu. Các giấy phép/quyền phân phối của image và tài liệu bên thứ ba cần được kiểm tra trước khi phát hành rộng rãi.
+**Thành phần kế thừa:** Elgg/PHP/Apache từ `handsonsecurity/seed-elgg:original`, MySQL 8.0.22, các file Elgg chép đè baseline và `attacks/` từ repository mẫu. **Thành phần mới:** Compose/proxy/network/volume design, cấu hình env/init, CSP demo hiện hành, defense stack, các demo an toàn và tài liệu. Các giấy phép/quyền phân phối của image và tài liệu bên thứ ba cần được kiểm tra trước khi phát hành rộng rãi.
