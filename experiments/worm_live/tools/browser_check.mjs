@@ -27,9 +27,18 @@ const PASSWORD = process.env.LAB_PASSWORD;
 const DEBUG_PORT = Number(process.env.CDP_PORT || 9333);
 
 const WORM_JS = readFileSync(new URL("../worm_payload/worm.js", import.meta.url), "utf8");
-const MSV = /var\s+MSV\s*=\s*"([^"]+)"/.exec(WORM_JS)?.[1];
 const ATTACKER_GUID = Number(/var\s+ATTACKER_GUID\s*=\s*(\d+)/.exec(WORM_JS)?.[1]);
-const HACK = `Tài khoản này đã bị Hack bởi ${MSV}`;
+
+// Đọc HACK_MSG trực tiếp từ worm.js: hỗ trợ cả chuỗi cố định và dạng nối với MSV.
+function readHackMsg(source) {
+  const literal = /var\s+HACK_MSG\s*=\s*"((?:[^"\\]|\\.)*)"\s*;/.exec(source);
+  if (literal) return literal[1].replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+  const concat = /var\s+HACK_MSG\s*=\s*"([^"]*)"\s*\+\s*MSV\s*;/.exec(source);
+  const msv = /var\s+MSV\s*=\s*"([^"]+)"/.exec(source);
+  if (concat && msv) return concat[1] + msv[1];
+  throw new Error("Không đọc được HACK_MSG trong worm.js");
+}
+const HACK = readHackMsg(WORM_JS);
 const ATTACKER_USER = "student_one";
 
 const VICTIMS = [

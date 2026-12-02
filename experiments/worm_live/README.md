@@ -20,7 +20,7 @@ Module này hiện thực hóa đúng yêu cầu bài tập trên **lab Elgg 3.3
 | Dựng web server host file `.js` | ✅ | `python -m http.server 8000 --bind 127.0.0.1` (cách 1) hoặc container nginx (cách 2) |
 | File `.js` tự kết bạn với tài khoản tấn công | ✅ | `GET /action/friends/add?friend=<GUID>` |
 | File `.js` chép payload vào Brief Description nạn nhân | ✅ | `POST /action/profile/edit` với `briefdescription` |
-| File `.js` đổi About me thành “Tài khoản này đã bị Hack bởi `<MSV>`” | ✅ | Cùng action, trường `description`; **About me chỉ là đích, không phải vector chèn** |
+| File `.js` đổi About me thành “Tài khoản đã bị Hack” | ✅ | Cùng action, trường `description`; **About me chỉ là đích, không phải vector chèn** |
 | Kiểm chứng end-to-end | ✅ | [`tools/browser_check.mjs`](tools/browser_check.mjs) (Chrome headless + CDP): đã chạy 2026-12-01, cả 2 nạn nhân nhận `worm.js` 200, About me đổi, Brief chứa payload, kết bạn attacker |
 | Video thuyết minh 4 bước | 📋 | Kịch bản ở mục 6.2 |
 
@@ -45,7 +45,7 @@ Trình duyệt nạn nhân:
  worm.js chạy trong origin elgg-lab.test, dùng cookie phiên + __elgg_token của nạn nhân
         ├─ (a) GET  /action/friends/add?friend=56          → kết bạn với student_one
         ├─ (b) POST /action/profile/edit briefdescription  → payload lan sang hồ sơ nạn nhân
-        └─ (c) POST /action/profile/edit description        → "Tài khoản này đã bị Hack bởi 23001913"
+        └─ (c) POST /action/profile/edit description        → "Tài khoản đã bị Hack"
         ▼
  hồ sơ nạn nhân thành điểm phát tán mới → người xem tiếp theo bị lây (tự lan truyền)
 ```
@@ -64,9 +64,9 @@ Mật khẩu: bốn tài khoản không-admin dùng **cùng một mật khẩu t
 trong `.env` (`ELGG_LAB_PASSWORD_HASH`). Module không lưu mật khẩu; truyền qua
 `$env:LAB_PASSWORD`.
 
-Nếu muốn đổi tài khoản tấn công hoặc MSV: sửa các hằng `LAB_HOST`, `ATTACKER_GUID`,
-`MSV`, `WORM_URL` ở đầu `worm_payload/worm.js`. Bộ tool đọc lại chính các hằng này
-nên không phải sửa chỗ thứ hai.
+Nếu muốn đổi tài khoản tấn công hoặc nội dung About me: sửa các hằng `LAB_HOST`,
+`ATTACKER_GUID`, `WORM_URL`, `HACK_MSG` ở đầu `worm_payload/worm.js`. Bộ tool đọc
+lại chính các hằng này nên không phải sửa chỗ thứ hai.
 
 ## 4. Điều kiện tiên quyết
 
@@ -176,7 +176,7 @@ Tất cả thao tác trình duyệt tại `http://elgg-lab.test:8081/`. Trước
 3. Mở `http://elgg-lab.test:8081/profile/student_one` → **Ctrl + F5**.
 4. Trong Network thấy `worm.js` **200** → chụp.
 5. Chờ 2–3 giây, F5:
-   - About me của `student_two` = *“Tài khoản này đã bị Hack bởi 23001913”*.
+   - About me của `student_two` = *“Tài khoản đã bị Hack”*.
    - **More → Friends**: có **Student One** (tự kết bạn ngoài ý muốn).
    - Brief Description của `student_two` chứa payload → hồ sơ này thành điểm phát tán mới.
 
