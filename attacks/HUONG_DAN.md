@@ -78,15 +78,15 @@ Nếu chưa lên, đợi thêm 30s rồi bấm F5 (MySQL cần thời gian nạp
 
 ## BƯỚC 2. KHỞI ĐỘNG WEB SERVER CHỨA WORM (terminal thứ 2 — GIỮ MỞ suốt demo)
 
-> 🔒 **Chỉ phục vụ đúng file `worm.js`**, không phục vụ cả thư mục `attack\`.
-> Nếu chạy `python -m http.server` ngay trong `attack\`, bất kỳ ai vào được cổng 8000
+> 🔒 **Chỉ phục vụ đúng file `worm.js`**, không phục vụ cả thư mục `attacks\`.
+> Nếu chạy `python -m http.server` ngay trong `attacks\`, bất kỳ ai vào được cổng 8000
 > đều đọc được `exploit.py`, `HUONG_DAN.md`, MSSV… → lộ toàn bộ mã nguồn.
 
 ### 2.1. Tạo thư mục phục vụ riêng (làm 1 lần — và mỗi khi sửa `worm.js`)
 ```powershell
 cd D:\Atmt\Labsetup
 New-Item -ItemType Directory .\serve -Force | Out-Null
-Copy-Item .\attack\worm.js .\serve\worm.js -Force
+Copy-Item .\attacks\worm.js .\serve\worm.js -Force
 ```
 
 ### 2.2. Chạy server
@@ -104,7 +104,7 @@ Mở `http://localhost:8000/` → chỉ thấy duy nhất `worm.js`.
 > ⚠️ Nếu `worm.js` không tải được khi dùng `--bind 127.0.0.1` (Chrome ưu tiên IPv6 `::1`):
 > bỏ `--bind 127.0.0.1`, hoặc đổi payload sang `http://127.0.0.1:8000/worm.js` (56 ký tự, vẫn < 250).
 
-> 💡 Mỗi lần sửa `attack\worm.js` phải chạy lại lệnh 2.1 để copy sang `serve\`,
+> 💡 Mỗi lần sửa `attacks\worm.js` phải chạy lại lệnh 2.1 để copy sang `serve\`,
 > nếu không server vẫn phục vụ bản cũ.
 
 Cửa sổ này phải mở liên tục — nếu tắt thì trình duyệt nạn nhân không tải được worm.
@@ -246,7 +246,7 @@ python fix_alice.py
 (Hoặc đăng nhập alice → Edit profile → sửa 2 trường → Save.)
 
 ### 5.3. File công cụ phụ (không cần nộp, có thể xóa sau demo)
-`attack\fix_alice.py` — chỉ dùng khi cần sửa hồ sơ alice về trạng thái chuẩn.
+`attacks\fix_alice.py` — chỉ dùng khi cần sửa hồ sơ alice về trạng thái chuẩn.
 
 ---
 
@@ -282,7 +282,7 @@ docker restart elgg-10.9.0.5
 
 ---
 
-## FILE TRONG DỰ ÁN (`D:\Atmt\Labsetup\attack\`)
+## FILE TRONG DỰ ÁN (`D:\Atmt\Labsetup\attacks\`)
 
 | File | Vai trò |
 |---|---|

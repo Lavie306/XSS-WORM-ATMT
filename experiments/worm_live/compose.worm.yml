@@ -1,0 +1,23 @@
+name: xss-worm-live
+
+# Web server "bên ngoài" chỉ phục vụ đúng file worm.js.
+# Chỉ publish trên loopback: http://127.0.0.1:8000/worm.js
+#
+# Cách dùng (tại thư mục repository):
+#   docker compose -f experiments/worm_live/compose.worm.yml up -d
+#   docker compose -f experiments/worm_live/compose.worm.yml down
+#
+# Đây là cách tương đương `python -m http.server 8000 --bind 127.0.0.1`
+# trong thư mục worm_payload/. Không cần thiết nếu đã dùng Python.
+
+services:
+  worm:
+    image: nginx:1.30.8-alpine3.24
+    container_name: xss-worm-live
+    ports:
+      - "127.0.0.1:${WORM_PORT:-8000}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./worm_payload:/usr/share/nginx/html:ro
+    security_opt:
+      - no-new-privileges:true

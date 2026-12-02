@@ -1,6 +1,6 @@
 # Hướng dẫn triển khai và vận hành
 
-Mọi lệnh PowerShell dưới đây chạy tại **thư mục gốc repository**. Chỉ chạy trên máy cá nhân, với Docker Desktop Linux containers. Không chạy file trong `attack/`. Không dùng `docker compose down -v` nếu muốn giữ dữ liệu.
+Mọi lệnh PowerShell dưới đây chạy tại **thư mục gốc repository**. Chỉ chạy trên máy cá nhân, với Docker Desktop Linux containers. Không chạy file trong `attacks/`. Không dùng `docker compose down -v` nếu muốn giữ dữ liệu.
 
 ## 1. Chuẩn bị máy
 
@@ -115,4 +115,4 @@ Chờ `mysqladmin ping` báo sẵn sàng; nếu chưa, thử lại sau vài giâ
 | Defense dùng nhầm dữ liệu baseline | Kiểm tra `docker inspect` tên volume/network; hai Compose file có tên resource riêng. |
 | Chuỗi tiếng Việt sai trong terminal | Dùng PowerShell/Python UTF-8 khi đọc dump; xác minh trong DB và trình duyệt trước khi kết luận dữ liệu lỗi. |
 
-Không mở cổng ra LAN/Internet, không mount Docker socket, không chạy `attack/`, không dùng phiên đăng nhập của dịch vụ thật.
+Không mở cổng ra LAN/Internet, không mount Docker socket, không chạy `attacks/`, không dùng phiên đăng nhập của dịch vụ thật.

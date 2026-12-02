@@ -1,6 +1,6 @@
 # Kịch bản trình diễn an toàn
 
-Chuẩn bị: Docker Desktop chạy; baseline `docker compose ps` và defense `docker compose --env-file .env -f experiments/combined_defense/compose.yml ps` đều có DB `healthy`. Windows hosts trỏ sáu tên lab về `127.0.0.1`. Dùng browser profile riêng, tài khoản giả lập, chỉ truy cập host lab; Docker internal network **không** chặn kết nối ra ngoài của browser Windows. Không mở/chạy `attack/`. Trước khi sửa hồ sơ, ghi lại Brief description của chính tài khoản để trả lại sau phần trình diễn.
+Chuẩn bị: Docker Desktop chạy; baseline `docker compose ps` và defense `docker compose --env-file .env -f experiments/combined_defense/compose.yml ps` đều có DB `healthy`. Windows hosts trỏ sáu tên lab về `127.0.0.1`. Dùng browser profile riêng, tài khoản giả lập, chỉ truy cập host lab; Docker internal network **không** chặn kết nối ra ngoài của browser Windows. Không mở/chạy `attacks/`. Trước khi sửa hồ sơ, ghi lại Brief description của chính tài khoản để trả lại sau phần trình diễn.
 
 | Bước | URL/file và thao tác | Điều đã xác minh / điều cần nói |
 | --- | --- | --- |
@@ -18,3 +18,7 @@ Chuẩn bị: Docker Desktop chạy; baseline `docker compose ps` và defense `d
 Nếu không muốn thay đổi bất kỳ hồ sơ nào trong buổi trình diễn, dùng ảnh chụp/bảng kết quả đã ghi trong tài liệu cho bước 3, 4, 8; chỉ demo read-only và các trang độc lập. Khi thao tác trực tiếp, chỉ dùng tài khoản `student_one` của môi trường tương ứng, không sửa hồ sơ người khác. Không hiển thị `.env`, mật khẩu, cookie hoặc token.
 
 **Phân biệt bằng chứng:** kết quả trang CSP và DOM hồ sơ là quan sát trình duyệt; dữ liệu DB Phase 8 được đọc từ MySQL; trang worm là mô phỏng lý thuyết; JS trang `file://` không phải bằng chứng JavaScript đã chạy trong Elgg. `assets-a.test` và `assets-b.test` chỉ phục vụ script đổi chữ, không gửi dữ liệu ra ngoài.
+
+## Tùy chọn: worm live (opt-in, chỉ baseline)
+
+Khi bài tập yêu cầu trình diễn worm thật, dùng module [`experiments/worm_live/`](../experiments/worm_live/README.md): phục vụ `worm.js` trên `127.0.0.1:8000`, cài payload vào Brief Description của `student_one` bằng `tools/seed.py`, rồi đăng nhập từng nạn nhân để quan sát lan truyền. Module này **sửa hồ sơ của các tài khoản nạn nhân**; chạy `tools/reset.py` sau demo. Không áp dụng cho stack defense `:8082` và không thay thế luồng trình diễn an toàn ở trên. Kịch bản quay chi tiết: [`experiments/worm_live/DEMO_SCRIPT.md`](../experiments/worm_live/DEMO_SCRIPT.md).

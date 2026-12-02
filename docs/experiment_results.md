@@ -1,6 +1,6 @@
 # Báo cáo thực nghiệm Phase 7–8
 
-Ngày tổng kết: 2026-11-30. Phạm vi: lab localhost. Không sử dụng file trong `attack/`, mã tự lan, cookie/token của người dùng hoặc dịch vụ bên ngoài. **Quan sát thực tế**, **mô phỏng lý thuyết**, **dự kiến** và **chưa kiểm chứng** được ghi riêng dưới đây.
+Ngày tổng kết: 2026-11-30. Phạm vi: lab localhost. Không sử dụng file trong `attacks/`, mã tự lan, cookie/token của người dùng hoặc dịch vụ bên ngoài. **Quan sát thực tế**, **mô phỏng lý thuyết**, **dự kiến** và **chưa kiểm chứng** được ghi riêng dưới đây.
 
 ## Tổng hợp Phase 7.1–7.3
 
@@ -12,7 +12,7 @@ Ngày tổng kết: 2026-11-30. Phạm vi: lab localhost. Không sử dụng fil
 | 7.2 — JavaScript demo | Chạy HTML tương đương trong browser `data:` cô lập; lưu `experiments/stored_xss/demo.html` để tự mở lại | **Quan sát demo độc lập:** script đổi chữ `#status`, không kết nối Elgg/DB hoặc dùng session. File `demo.html` chưa được báo cáo là phép thử browser riêng; không cộng hai kết quả thành một phép thử Elgg end-to-end. |
 | 7.3 — Worm simulation | Mở `experiments/worm_simulation/index.html` bằng `file://`; nhấn ba lượt xem gợi ý, reset và đổi mode | **Mô phỏng lý thuyết:** cờ ảnh hưởng tăng 0 → 1 → 2 → 3 ở baseline; reset về 0; bốn mode phòng thủ chặn chuyển trạng thái theo quy tắc trong RAM. Browser test xác nhận nút hoạt động và không ghi nhận request ngoài demo trong phiên thử. Không có mã tự lan/request/hồ sơ thật. |
 
-Trên Elgg baseline **chưa kiểm chứng Stored XSS end-to-end**; kết quả worm là mô phỏng; trang CSP và JS là demo độc lập. Các bảng dưới đây mô tả Phase 8 và tiếp tục giữ ranh giới bằng chứng đó.
+Tại thời điểm Phase 7–8, trên Elgg baseline **chưa kiểm chứng Stored XSS end-to-end**; kết quả worm là mô phỏng; trang CSP và JS là demo độc lập. Phase 10 đã kiểm chứng end-to-end trong module opt-in (`experiments/worm_live/`); các bảng dưới đây vẫn giữ phạm vi Phase 8.
 
 ## Phase 8 — Đánh giá cơ chế phòng chống XSS
 
@@ -123,6 +123,6 @@ Tài liệu tổng hợp và quy trình tái lập được hoàn thiện ở Ph
 
 ## 10. Kiểm tra tài liệu và vận hành ở Phase 9
 
-Hai lệnh `docker compose config --quiet` (baseline và defense) đạt. `docker ps` thấy baseline, defense và container Elgg cũ ở 8080 vẫn chạy; hai DB lab báo `healthy`. Kiểm tra HTTP qua `curl --resolve` cho sáu hostname baseline và Elgg defense đều trả 200. Lệnh đọc `mysqldump` và `tar` trên volume baseline chạy thành công; **chưa kiểm thử khôi phục đầy đủ**. Kiểm tra Markdown thấy 8 tài liệu chính không có link nội bộ thiếu; SQL seed có 17 bảng, không có hàng init cho `elgg_users_sessions`. `git check-ignore .env` xác nhận file `.env` đang bị bỏ qua; lịch sử Git mẫu vẫn chứa credential cũ và các file `attack/` đang được theo dõi.
+Hai lệnh `docker compose config --quiet` (baseline và defense) đạt. `docker ps` thấy baseline, defense và container Elgg cũ ở 8080 vẫn chạy; hai DB lab báo `healthy`. Kiểm tra HTTP qua `curl --resolve` cho sáu hostname baseline và Elgg defense đều trả 200. Lệnh đọc `mysqldump` và `tar` trên volume baseline chạy thành công; **chưa kiểm thử khôi phục đầy đủ**. Kiểm tra Markdown thấy 8 tài liệu chính không có link nội bộ thiếu; SQL seed có 17 bảng, không có hàng init cho `elgg_users_sessions`. `git check-ignore .env` xác nhận file `.env` đang bị bỏ qua; lịch sử Git mẫu vẫn chứa credential cũ và các file `attacks/` đang được theo dõi.
 
 File Windows hosts của máy kiểm tra **chưa có** ánh xạ tên lab khi audit. Các phép thử HTTP cuối dùng `curl --resolve`, còn phép thử browser trước dùng ánh xạ host trong browser profile thử nghiệm; người trình diễn cần thêm hosts theo [deployment_guide.md](deployment_guide.md) trước khi mở URL bằng browser thông thường. Không tự sửa hosts trong phase này.

@@ -9,6 +9,11 @@ COPY elgg/settings.php $WWWDir/elgg-config/
 COPY elgg/dropdown.php elgg/text.php elgg/url.php  $WWWDir/vendor/elgg/elgg/views/default/output/
 COPY elgg/input.php    $WWWDir/vendor/elgg/elgg/engine/lib/
 
+# Keep the course premise: Brief Description accepts at most 250 characters.
+# This only adds maxlength to the edit form; Elgg's action is unchanged.
+# In this image the active plugin lives in the root mod/ directory.
+COPY elgg/profile_edit.php $WWWDir/mod/profile/views/default/forms/profile/edit.php
+
 # The browser-facing host and port are configured by Apache and ELGG_URL.
 COPY apache_elgg.conf /etc/apache2/sites-available/
 RUN a2dissite 000-default.conf && a2ensite apache_elgg.conf
